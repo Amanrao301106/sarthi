@@ -2,30 +2,26 @@ import { FileTypeIcon } from "@/components/file-type-icon";
 import { ProjectFileTree } from "@/components/project-file-tree";
 import { pathsToTree } from "@/lib/file-tree";
 import { prisma } from "@/lib/prisma";
+import { formatRelativeTime } from "@/lib/project-stats";
 import { createServerSupabase } from "@/lib/supabase-server";
 import { CheckCircle2, Download, FolderPlus, Rocket } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-function formatSynced(iso: string | null | undefined): string {
-  if (!iso) return "—";
-  const s = Math.floor((Date.now() - new Date(iso).getTime()) / 1000);
-  if (s < 120) return "2 mins ago";
-  if (s < 3600) return `${Math.floor(s / 60)} mins ago`;
-  if (s < 86400) return `${Math.floor(s / 3600)} hours ago`;
-  return `${Math.floor(s / 86400)} days ago`;
-}
-
 export default async function ProjectFilesPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string; path?: string[] }>;
+  searchParams: Promise<{ q?: string }>;
 }) {
   const { id, path: pathSegments } = await params;
+  const { q } = await searchParams;
   const filePath =
     pathSegments && pathSegments.length > 0
       ? pathSegments.map((s) => decodeURIComponent(s)).join("/")
       : null;
+  const search = q?.trim() ?? "";
 
   const supabase = await createServerSupabase();
   const {
@@ -44,38 +40,50 @@ export default async function ProjectFilesPage({
     notFound();
   }
 
-  type FileRow = {
+  type FilePathRow = {
     path: string;
-    content: string;
-    storagePath: string | null;
     updatedAt: Date | null;
   };
-  const files: FileRow[] = await prisma.projectFile.findMany({
-    where: { projectId: id },
+
+  const files: FilePathRow[] = await prisma.projectFile.findMany({
+    where: {
+      projectId: id,
+      ...(search
+        ? {
+            path: {
+              contains: search,
+              mode: "insensitive",
+            },
+          }
+        : {}),
+    },
     select: {
       path: true,
-      content: true,
-      storagePath: true,
       updatedAt: true,
     },
     orderBy: { path: "asc" },
+    take: 2000,
   });
+
   const selected = filePath
-    ? files.find((f) => f.path === filePath)
+    ? await prisma.projectFile.findFirst({
+        where: { projectId: id, path: filePath },
+        select: { path: true, content: true, storagePath: true, updatedAt: true },
+      })
     : undefined;
 
   if (filePath && !selected) {
     notFound();
   }
 
-  const paths = files.map((f) => f.path);
+  const paths = files.map((file) => file.path);
   const tree = pathsToTree(paths);
-  const lastTouch = files.reduce<string | null>((acc, f) => {
-    const t = f.updatedAt?.toISOString() ?? null;
-    if (!t) return acc;
-    if (!acc || t > acc) return t;
-    return acc;
-  }, null);
+  const lastTouch =
+    files
+      .map((file) => file.updatedAt)
+      .filter(Boolean)
+      .sort((a, b) => (b?.getTime() ?? 0) - (a?.getTime() ?? 0))[0] ??
+    project.createdAt;
 
   const lines =
     selected?.content != null
@@ -142,7 +150,7 @@ export default async function ProjectFilesPage({
               <div className="mt-1 flex items-center gap-2">
                 <span className="h-2 w-2 shrink-0 rounded-full bg-secondary" />
                 <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                  Last synced: {formatSynced(lastTouch)}
+                  Last synced: {formatRelativeTime(lastTouch)}
                 </span>
               </div>
             </div>
@@ -152,6 +160,9 @@ export default async function ProjectFilesPage({
                 Main Branch
               </span>
               <span className="text-xs text-slate-500">workspace</span>
+              {search ? (
+                <span className="text-xs text-[#c0c1ff]">filter: {search}</span>
+              ) : null}
             </div>
           </div>
           <div className="flex shrink-0 flex-wrap gap-2 sm:justify-end sm:gap-3">
@@ -186,11 +197,21 @@ export default async function ProjectFilesPage({
         </div>
 
         <div className="min-h-0 flex-1 overflow-hidden bg-surface-container-lowest p-8">
+          <form className="mb-4 max-w-md">
+            <input
+              name="q"
+              defaultValue={search}
+              placeholder="Filter files by path..."
+              className="w-full rounded-xl border border-white/10 bg-surface-container-low px-4 py-3 text-sm text-white outline-none focus:border-primary/40"
+            />
+          </form>
+
           {!filePath ? (
             <div className="text-sm text-slate-500">
               {files.length === 0
                 ? "Add files to browse source here."
                 : "Select a file from the explorer."}
+              {search ? ` Filtering for "${search}".` : ""}
             </div>
           ) : selected ? (
             <div className="flex h-full min-h-[320px] w-full flex-col overflow-hidden rounded-xl border border-white/5 bg-surface-container-low shadow-2xl">
@@ -206,7 +227,7 @@ export default async function ProjectFilesPage({
               </div>
               <div className="relative min-h-0 flex-1 overflow-auto p-6 font-mono text-sm leading-relaxed">
                 <div className="grid grid-cols-[3rem_1fr] gap-6">
-                  <div className="space-y-1 text-right text-slate-600 opacity-50 select-none">
+                  <div className="select-none space-y-1 text-right text-slate-600 opacity-50">
                     {lines.map((_line: string, i: number) => (
                       <div key={i}>{i + 1}</div>
                     ))}

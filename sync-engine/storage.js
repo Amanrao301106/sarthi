@@ -59,13 +59,13 @@ export function bufferToDbContent(buf) {
   }
   if (buf.includes(0)) {
     return {
-      content: `[Binary file — ${buf.length} bytes in Storage; use Download in the web app]`,
+      content: `[Binary file - ${buf.length} bytes in Storage; use Download in the web app]`,
       isBinary: true,
     };
   }
   if (buf.length > MAX_INLINE_BYTES) {
     return {
-      content: `[Large file — ${buf.length} bytes in Storage; use Download in the web app]`,
+      content: `[Large file - ${buf.length} bytes in Storage; use Download in the web app]`,
       isBinary: true,
     };
   }

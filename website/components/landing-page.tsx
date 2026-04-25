@@ -11,6 +11,8 @@ import {
   Shield,
 } from "lucide-react";
 import { BrandLogo } from "@/components/brand-logo";
+import SupportSection from "@/components/SupportSection";
+import { PRODUCT_NAME } from "@/lib/branding";
 
 const HERO_IMG =
   "https://lh3.googleusercontent.com/aida-public/AB6AXuB5AEllUygDvJMVoQybhh5uGCaAkcmfpM6dlMvKilJgoDc-Ru2cH8-ke7mvQVEkFkZrwrMwZeMkEfBX6ZPQ8DeouNABlq91zWjtIS-CWkC39cp4qI3rYYIPocCkwWwUqb8mrmlELHGRwBe02-nj8_3nl9Rgbj0JiVTHVv_GX0TqdKVTszcp64Yc7kBeBaESNdo8j26ZFeJ6c8GfsS3dn4MuNi79ngyHRO6IGa3OTgJdEAFyAGP7E75VxQnaKMmKvgJZrEj8Y2uxizQ";
@@ -68,6 +70,9 @@ export function LandingPage() {
             <a href="#cta" className="ao-mkt-navlink">
               Pricing
             </a>
+            <a href="#support" className="ao-mkt-navlink">
+              Support
+            </a>
           </nav>
         </div>
         <div className="flex shrink-0 items-center gap-3 sm:gap-4">
@@ -79,7 +84,7 @@ export function LandingPage() {
             />
             <input
               className="min-w-0 flex-1 border-0 bg-transparent text-sm text-[#e8eefc] placeholder:text-[#8b9cb8] focus:outline-none focus:ring-0"
-              placeholder="Search…"
+              placeholder="Search..."
               type="search"
               aria-label="Search"
             />
@@ -97,7 +102,7 @@ export function LandingPage() {
         <section className="ao-mkt-hero">
           <div className="pointer-events-none absolute inset-0 overflow-hidden">
             <div className="absolute -right-32 -top-32 h-[420px] w-[420px] rounded-full bg-[#8083ff]/15 blur-[100px]" />
-            <div className="absolute -bottom-40 -left-24 h-[380px] w-[380px] rounded-full bg-[#4ae176]/08 blur-[90px]" />
+            <div className="absolute -bottom-40 -left-24 h-[380px] w-[380px] rounded-full bg-[#4ae176]/8 blur-[90px]" />
           </div>
           <div className="ao-mkt-container relative z-[1] grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
             <div className="min-w-0 space-y-6 lg:col-span-7">
@@ -113,8 +118,8 @@ export function LandingPage() {
                 effortlessly.
               </h1>
               <p className="ao-mkt-lead">
-                Your personal cloud for code. Auto-sync local projects and open
-                them anywhere—without fighting the UI.
+                {PRODUCT_NAME} keeps local projects recoverable with automatic sync,
+                cloud copies, and a cleaner workspace.
               </p>
               <div className="ao-mkt-btn-row">
                 <Link href="/signup" className="ao-mkt-btn-primary-lg">
@@ -158,7 +163,7 @@ export function LandingPage() {
                 </div>
                 <h3>Auto sync</h3>
                 <p className="mb-6 max-w-lg">
-                  Watch the filesystem and push changes to your private cloud—no
+                  Watch the filesystem and push changes to your private cloud with no
                   manual steps.
                 </p>
                 <div className="overflow-hidden rounded-xl border border-[rgba(255,255,255,0.06)]">
@@ -202,9 +207,7 @@ export function LandingPage() {
                     />
                   </div>
                   <h3>Clean dashboard</h3>
-                  <p>
-                    A focused workspace: projects first, noise never.
-                  </p>
+                  <p>A focused workspace: projects first, noise never.</p>
                 </div>
                 <div className="hidden w-full max-w-[220px] shrink-0 rotate-2 sm:block">
                   <div className="rounded-xl border border-[rgba(255,255,255,0.1)] bg-[#040e1f] p-4 shadow-xl">
@@ -230,7 +233,7 @@ export function LandingPage() {
             <div className="mx-auto mb-14 max-w-2xl text-center">
               <h2 className="ao-title-page mb-4">The 3-step architecture</h2>
               <p className="text-lg text-[#8b9cb8]">
-                Connect, sync, manage—without a computer science degree.
+                Connect, sync, manage without unnecessary setup friction.
               </p>
             </div>
             <div className="grid grid-cols-1 gap-10 md:grid-cols-3 md:gap-8">
@@ -283,6 +286,7 @@ export function LandingPage() {
             </div>
           </div>
         </section>
+        <SupportSection />
       </main>
 
       <footer className="ao-mkt-footer">
@@ -344,7 +348,7 @@ export function LandingPage() {
           </div>
           <div className="flex flex-col items-center justify-between gap-4 border-t border-[rgba(255,255,255,0.06)] pt-8 md:flex-row">
             <p className="text-xs text-[#5c6b82]">
-              © {new Date().getFullYear()} ArchitectOS
+              © {new Date().getFullYear()} {PRODUCT_NAME}
             </p>
             <span className="flex items-center gap-2 text-xs text-[#4ae176]/90">
               <span className="h-1.5 w-1.5 rounded-full bg-[#4ae176]" />

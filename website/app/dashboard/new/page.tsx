@@ -18,12 +18,11 @@ export default async function NewProjectPage({
   searchParams: Promise<{ error?: string }>;
 }) {
   const { error: errorCode } = await searchParams;
-  const errorMessage =
-    errorCode === "validation"
-      ? "Enter a project name and local path."
-      : errorCode === "save"
-        ? "Could not save the project. Check that the Supabase projects table and RLS policies match website/supabase-schema.sql."
-        : null;
+  const errorMessage = !errorCode
+    ? null
+    : errorCode === "save"
+      ? "Could not save the project. Check that the Supabase projects table and RLS policies match website/supabase-schema.sql."
+      : decodeURIComponent(errorCode);
 
   return (
     <div className="relative">
@@ -37,12 +36,11 @@ export default async function NewProjectPage({
           </p>
           <h2 className="mb-6 text-[2.5rem] font-extrabold leading-none tracking-[-0.03em] md:text-[3.5rem]">
             Start a New <br />
-            <span className="text-primary-container">Architectural Journey</span>
+            <span className="text-primary-container">Synced Project</span>
           </h2>
           <p className="text-lg font-light leading-relaxed text-on-surface-variant">
-            Define the parameters for your next high-performance development
-            environment. We&apos;ll handle the scaffolding and infrastructure
-            orchestration.
+            Create the project record your local sync client will watch. Use the
+            same local folder path here and in the sync engine.
           </p>
         </div>
         <div className="flex items-center gap-4 rounded-xl border border-outline-variant/10 bg-surface-container-high p-6">
@@ -56,7 +54,7 @@ export default async function NewProjectPage({
             <p className="text-xs font-bold uppercase tracking-widest text-slate-500">
               Active Tier
             </p>
-            <p className="font-bold text-on-surface">Pro Cloud Infrastructure</p>
+            <p className="font-bold text-on-surface">Project sync enabled</p>
           </div>
         </div>
       </header>
@@ -90,7 +88,7 @@ export default async function NewProjectPage({
                   id="name"
                   name="name"
                   required
-                  placeholder="e.g. ArchitectOS Engine"
+                  placeholder="e.g. portfolio-site"
                   className="w-full min-w-0 rounded border-none bg-surface-container-lowest px-6 py-4 text-lg text-white outline-none transition-all placeholder:text-slate-600 focus:ring-2 focus:ring-primary/30"
                 />
               </div>
@@ -99,13 +97,13 @@ export default async function NewProjectPage({
                   htmlFor="description"
                   className="mb-4 block text-xs font-bold uppercase tracking-[0.1em] text-slate-400 transition-colors group-focus-within:text-primary"
                 >
-                  Project Narrative &amp; Scope
+                  Project Notes
                 </label>
                 <textarea
                   id="description"
                   name="description"
                   rows={4}
-                  placeholder="Briefly describe the architectural intent and primary tech stack..."
+                  placeholder="Briefly describe the project, stack, or recovery notes..."
                   className="w-full min-w-0 resize-none rounded border-none bg-surface-container-lowest px-6 py-4 text-base text-white outline-none transition-all placeholder:text-slate-600 focus:ring-2 focus:ring-primary/30"
                 />
               </div>
@@ -120,7 +118,7 @@ export default async function NewProjectPage({
                   id="local_path"
                   name="local_path"
                   required
-                  placeholder="C:\dev\my-app"
+                  placeholder="C:\\dev\\my-app"
                   className="w-full min-w-0 rounded border-none bg-surface-container-lowest px-6 py-4 font-mono text-sm text-white outline-none transition-all placeholder:text-slate-600 focus:ring-2 focus:ring-primary/30 break-all sm:break-normal"
                 />
               </div>
@@ -140,7 +138,7 @@ export default async function NewProjectPage({
                   Local Environment
                 </h3>
                 <span className="rounded-full bg-secondary-container/10 px-3 py-1 text-[0.6rem] font-black uppercase text-secondary">
-                  Recommended
+                  Required
                 </span>
               </div>
               <div className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-outline-variant/20 p-12 transition-colors group-hover:border-primary/40">
@@ -155,8 +153,8 @@ export default async function NewProjectPage({
                   Connect local folder
                 </p>
                 <p className="max-w-xs text-center text-sm text-slate-400">
-                  Use the path above so your sync client can map this project on
-                  disk.
+                  The sync engine watches this folder and mirrors files into
+                  Supabase storage and `project_files`.
                 </p>
               </div>
             </div>
@@ -173,9 +171,9 @@ export default async function NewProjectPage({
                   Real-time Visualization
                 </span>
               </div>
-              <h4 className="text-2xl font-black text-white">Instance Preview</h4>
+              <h4 className="text-2xl font-black text-white">Project Preview</h4>
               <p className="mt-2 text-sm text-slate-300">
-                Visualizing your metadata architecture...
+                This project appears in the dashboard as soon as it is saved.
               </p>
             </div>
           </div>
@@ -193,9 +191,9 @@ export default async function NewProjectPage({
                     aria-hidden
                   />
                   <div>
-                    <p className="text-sm font-bold">Serverless Edge</p>
+                    <p className="text-sm font-bold">Cloud backup</p>
                     <p className="text-xs text-slate-500">
-                      Auto-scaling latency optimization
+                      Database rows plus object storage copies
                     </p>
                   </div>
                 </div>
@@ -209,9 +207,9 @@ export default async function NewProjectPage({
                 <div className="flex items-center gap-4">
                   <Server className="text-slate-400" strokeWidth={2} aria-hidden />
                   <div>
-                    <p className="text-sm font-bold">Dedicated Node</p>
+                    <p className="text-sm font-bold">Initial backfill</p>
                     <p className="text-xs text-slate-500">
-                      Persistent compute resources
+                      First snapshot is queued automatically
                     </p>
                   </div>
                 </div>
@@ -235,9 +233,9 @@ export default async function NewProjectPage({
               />
             </button>
             <p className="mt-6 text-center text-xs text-slate-500">
-              By creating this project, you agree to our{" "}
+              Create the project first, then run the local sync engine with your{" "}
               <span className="cursor-pointer text-primary hover:underline">
-                Computational Standards
+                Supabase user ID
               </span>
               .
             </p>
@@ -251,24 +249,24 @@ export default async function NewProjectPage({
             <p className="mb-4 text-[0.65rem] font-black uppercase tracking-[0.2em]">
               Core Engine
             </p>
-            <p className="text-sm font-medium">v4.12.0-stable</p>
+            <p className="text-sm font-medium">Filesystem watcher + Supabase mirror</p>
           </div>
           <div>
             <p className="mb-4 text-[0.65rem] font-black uppercase tracking-[0.2em]">
-              Node Affinity
+              Storage Target
             </p>
-            <p className="text-sm font-medium">Global Distributed</p>
+            <p className="text-sm font-medium">Database rows + object storage</p>
           </div>
           <div>
             <p className="mb-4 text-[0.65rem] font-black uppercase tracking-[0.2em]">
-              Uptime SLA
+              Initial Sync
             </p>
-            <p className="text-sm font-medium text-secondary">99.999%</p>
+            <p className="text-sm font-medium text-secondary">Automatic backfill</p>
           </div>
         </div>
         <div className="flex items-center gap-6">
           <span className="text-xs">
-            System Status: <span className="font-bold text-secondary">Optimal</span>
+            System Status: <span className="font-bold text-secondary">Ready</span>
           </span>
           <div className="h-2 w-2 rounded-full bg-secondary" />
         </div>

@@ -1,10 +1,11 @@
 "use client";
 
+import { Terminal } from "lucide-react";
+import { PRODUCT_NAME } from "@/lib/branding";
 import { createBrowserSupabase } from "@/lib/supabase-browser";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
-import { Terminal } from "lucide-react";
 
 function LoginForm() {
   const router = useRouter();
@@ -33,36 +34,18 @@ function LoginForm() {
     router.push("/dashboard");
   }
 
-  async function handleGoogle() {
+  async function handleOAuth(provider: "google" | "github") {
     setError(null);
     setLoading(true);
     const supabase = createBrowserSupabase();
     const { error: err } = await supabase.auth.signInWithOAuth({
-      provider: "google",
+      provider,
       options: {
         redirectTo: `${window.location.origin}/auth/callback`,
       },
     });
     setLoading(false);
-    if (err) {
-      setError(err.message);
-    }
-  }
-
-  async function handleGitHub() {
-    setError(null);
-    setLoading(true);
-    const supabase = createBrowserSupabase();
-    const { error: err } = await supabase.auth.signInWithOAuth({
-      provider: "github",
-      options: {
-        redirectTo: `${window.location.origin}/auth/callback`,
-      },
-    });
-    setLoading(false);
-    if (err) {
-      setError(err.message);
-    }
+    if (err) setError(err.message);
   }
 
   return (
@@ -75,7 +58,7 @@ function LoginForm() {
       <main className="relative z-10 w-full max-w-md px-6 py-12">
         <div className="mb-12 text-center">
           <h1 className="mb-2 bg-gradient-to-br from-primary to-primary-container bg-clip-text text-3xl font-black tracking-tighter text-transparent">
-            ArchitectOS
+            {PRODUCT_NAME}
           </h1>
           <p className="text-sm font-medium uppercase tracking-wide text-outline">
             Development Environment
@@ -109,7 +92,7 @@ function LoginForm() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="dev@architectos.io"
+                placeholder="dev@example.com"
               />
             </div>
             <div>
@@ -165,7 +148,7 @@ function LoginForm() {
           <div className="grid grid-cols-1 gap-3">
             <button
               type="button"
-              onClick={handleGoogle}
+              onClick={() => handleOAuth("google")}
               disabled={loading}
               className="group flex w-full items-center justify-center gap-3 rounded-full border border-white/5 bg-surface-container-highest/50 py-3.5 text-on-surface transition-all duration-300 hover:bg-surface-container-highest disabled:opacity-50"
             >
@@ -191,7 +174,7 @@ function LoginForm() {
             </button>
             <button
               type="button"
-              onClick={handleGitHub}
+              onClick={() => handleOAuth("github")}
               disabled={loading}
               className="group flex w-full items-center justify-center gap-3 rounded-full border border-white/5 bg-surface-container-highest/50 py-3.5 text-on-surface transition-all duration-300 hover:bg-surface-container-highest disabled:opacity-50"
             >
@@ -221,7 +204,7 @@ function LoginForm() {
           <div className="flex items-center gap-3 rounded-full border border-white/5 bg-surface-container-low/80 px-4 py-2 backdrop-blur-md">
             <div className="h-2 w-2 animate-pulse rounded-full bg-secondary" />
             <span className="text-[10px] font-bold uppercase tracking-[0.1em] text-outline">
-              ArchitectOS Systems Operational
+              {PRODUCT_NAME} Systems Operational
             </span>
           </div>
         </div>
@@ -242,7 +225,7 @@ export default function LoginPage() {
     <Suspense
       fallback={
         <div className="flex min-h-screen items-center justify-center bg-surface text-on-surface">
-          Loading…
+          Loading...
         </div>
       }
     >

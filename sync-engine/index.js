@@ -1,14 +1,21 @@
 import "dotenv/config";
 import "./supabase.js";
 
-import { projectRefreshSeconds, syncIntervalSeconds } from "./config.js";
+import {
+  projectRefreshSeconds,
+  syncIntervalSeconds,
+} from "./config.js";
 import { loadProjectsFromSupabase } from "./projects.js";
+import { enqueueInitialScan } from "./scan.js";
 import { reconcileWatchers } from "./watcher.js";
 import { startSyncLoop } from "./sync.js";
 
 async function refresh() {
   const list = await loadProjectsFromSupabase();
   await reconcileWatchers(list);
+  for (const project of list) {
+    await enqueueInitialScan(project);
+  }
 }
 
 console.log("[engine] starting sync engine");

@@ -1,10 +1,11 @@
 "use client";
 
+import { AtSign, Eye, Lock, User } from "lucide-react";
+import { PRODUCT_NAME } from "@/lib/branding";
 import { createBrowserSupabase } from "@/lib/supabase-browser";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { AtSign, Eye, Lock, User } from "lucide-react";
 
 export default function SignupPage() {
   const router = useRouter();
@@ -35,26 +36,12 @@ export default function SignupPage() {
     router.push("/dashboard");
   }
 
-  async function handleGoogle() {
+  async function handleOAuth(provider: "google" | "github") {
     setError(null);
     setLoading(true);
     const supabase = createBrowserSupabase();
     const { error: err } = await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: {
-        redirectTo: `${window.location.origin}/auth/callback`,
-      },
-    });
-    setLoading(false);
-    if (err) setError(err.message);
-  }
-
-  async function handleGitHub() {
-    setError(null);
-    setLoading(true);
-    const supabase = createBrowserSupabase();
-    const { error: err } = await supabase.auth.signInWithOAuth({
-      provider: "github",
+      provider,
       options: {
         redirectTo: `${window.location.origin}/auth/callback`,
       },
@@ -71,7 +58,7 @@ export default function SignupPage() {
       <main className="relative z-10 w-full max-w-[480px]">
         <div className="mb-10 text-center">
           <h1 className="mb-2 bg-gradient-to-br from-primary to-primary-container bg-clip-text text-3xl font-extrabold tracking-tighter text-transparent">
-            ArchitectOS
+            {PRODUCT_NAME}
           </h1>
           <p className="font-medium tracking-tight text-on-surface-variant">
             Deploy your vision with precision.
@@ -86,7 +73,7 @@ export default function SignupPage() {
           <div className="mb-8 grid grid-cols-2 gap-4">
             <button
               type="button"
-              onClick={handleGoogle}
+              onClick={() => handleOAuth("google")}
               disabled={loading}
               className="flex items-center justify-center gap-2 rounded-full border border-outline-variant/15 bg-surface-container-lowest py-3.5 transition-all duration-200 hover:bg-surface-container-low active:scale-95 disabled:opacity-50"
             >
@@ -112,7 +99,7 @@ export default function SignupPage() {
             </button>
             <button
               type="button"
-              onClick={handleGitHub}
+              onClick={() => handleOAuth("github")}
               disabled={loading}
               className="flex items-center justify-center gap-2 rounded-full border border-outline-variant/15 bg-surface-container-lowest py-3.5 transition-all duration-200 hover:bg-surface-container-low active:scale-95 disabled:opacity-50"
             >
@@ -164,7 +151,7 @@ export default function SignupPage() {
                 />
                 <input
                   className="w-full rounded border-none bg-surface-container-lowest py-4 pl-12 pr-4 text-on-surface outline-none transition-all placeholder:text-outline/30 focus:ring-2 focus:ring-primary/30"
-                  placeholder="john@architectos.io"
+                  placeholder="john@example.com"
                   type="email"
                   required
                   autoComplete="email"
@@ -229,7 +216,7 @@ export default function SignupPage() {
           <span className="transition-colors hover:text-primary">Privacy Policy</span>
           <span className="transition-colors hover:text-primary">Terms of Service</span>
           <span className="transition-colors hover:text-primary">Security</span>
-          <span>© 2026 ArchitectOS</span>
+          <span>© 2026 {PRODUCT_NAME}</span>
         </footer>
       </main>
     </div>

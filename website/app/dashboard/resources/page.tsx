@@ -7,7 +7,7 @@ export default function DashboardResourcesPage() {
         <p className="ao-kicker">Workspace</p>
         <h1 className="ao-title-page">Resources</h1>
         <p className="mt-3 max-w-2xl text-[#8b9cb8]">
-          Quick links to tools and areas of the app.
+          The core workflows you need to operate and recover a synced project.
         </p>
       </section>
       <ul className="grid max-w-xl gap-3 text-sm">
@@ -21,10 +21,10 @@ export default function DashboardResourcesPage() {
         </li>
         <li>
           <Link
-            href="/dashboard/settings"
+            href="/dashboard/analytics"
             className="block rounded-xl border border-[rgba(255,255,255,0.08)] bg-[rgba(255,255,255,0.03)] px-5 py-4 font-medium text-white transition-colors hover:border-[rgba(192,193,255,0.35)] hover:bg-[rgba(192,193,255,0.06)]"
           >
-            Settings
+            Analytics
           </Link>
         </li>
         <li>
@@ -33,6 +33,14 @@ export default function DashboardResourcesPage() {
             className="block rounded-xl border border-[rgba(255,255,255,0.08)] bg-[rgba(255,255,255,0.03)] px-5 py-4 font-medium text-white transition-colors hover:border-[rgba(192,193,255,0.35)] hover:bg-[rgba(192,193,255,0.06)]"
           >
             Profile
+          </Link>
+        </li>
+        <li>
+          <Link
+            href="/dashboard/settings"
+            className="block rounded-xl border border-[rgba(255,255,255,0.08)] bg-[rgba(255,255,255,0.03)] px-5 py-4 font-medium text-white transition-colors hover:border-[rgba(192,193,255,0.35)] hover:bg-[rgba(192,193,255,0.06)]"
+          >
+            Sync setup
           </Link>
         </li>
       </ul>

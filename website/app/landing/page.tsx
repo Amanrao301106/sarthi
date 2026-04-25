@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
+import { PRODUCT_NAME, PRODUCT_TAGLINE } from "@/lib/branding";
 import { LandingPage } from "@/components/landing-page";
 
 export const metadata: Metadata = {
-  title: "ArchitectOS — Project Management & Code Backup",
-  description:
-    "Your personal cloud for code. Auto-sync local projects and access them anywhere.",
+  title: `${PRODUCT_NAME} - Project Management and Code Backup`,
+  description: PRODUCT_TAGLINE,
 };
 
 export default function LandingRoutePage() {

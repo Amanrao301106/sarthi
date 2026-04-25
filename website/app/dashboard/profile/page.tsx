@@ -10,6 +10,7 @@ import {
   Network,
   Pencil,
 } from "lucide-react";
+import { PRODUCT_NAME } from "@/lib/branding";
 import { createServerSupabase } from "@/lib/supabase-server";
 
 export default async function ProfilePage() {
@@ -52,8 +53,8 @@ export default async function ProfilePage() {
       </header>
 
       <div className="grid grid-cols-12 gap-8">
-        <section className="col-span-12 flex flex-col items-center gap-10 rounded-xl border border-white/5 bg-surface-container-low p-8 lg:col-span-8 md:flex-row">
-          <div className="relative group">
+        <section className="col-span-12 flex flex-col items-center gap-10 rounded-xl border border-white/5 bg-surface-container-low p-8 md:flex-row lg:col-span-8">
+          <div className="group relative">
             <div className="h-48 w-48 overflow-hidden rounded-xl shadow-ambient transition-transform duration-300 group-hover:scale-105">
               {avatarUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -153,7 +154,7 @@ export default async function ProfilePage() {
             </button>
           </div>
           <div className="space-y-4">
-            <div className="flex items-center justify-between rounded-lg bg-surface-container-highest p-5 transition-all group hover:bg-surface-bright">
+            <div className="group flex items-center justify-between rounded-lg bg-surface-container-highest p-5 transition-all hover:bg-surface-bright">
               <div className="flex items-center gap-4">
                 <div className="flex h-10 w-10 items-center justify-center rounded bg-[#ea4335]/10">
                   <svg className="h-5 w-5" fill="#ea4335" viewBox="0 0 24 24">
@@ -220,7 +221,7 @@ export default async function ProfilePage() {
       <footer className="mt-20 flex items-center justify-between border-t border-white/5 pt-10">
         <BrandLogoFooter />
         <p className="text-[0.6875rem] font-medium uppercase tracking-widest text-outline">
-          © 2026 ARCHITECTOS CLOUD SERVICES. ALL RIGHTS RESERVED.
+          © 2026 {PRODUCT_NAME.toUpperCase()} CLOUD SERVICES. ALL RIGHTS RESERVED.
         </p>
       </footer>
     </>
@@ -229,8 +230,8 @@ export default async function ProfilePage() {
 
 function BrandLogoFooter() {
   return (
-    <span className="text-2xl font-bold tracking-tighter bg-gradient-to-br from-primary to-primary-container bg-clip-text text-transparent">
-      ArchitectOS
+    <span className="bg-gradient-to-br from-primary to-primary-container bg-clip-text text-2xl font-bold tracking-tighter text-transparent">
+      {PRODUCT_NAME}
     </span>
   );
 }

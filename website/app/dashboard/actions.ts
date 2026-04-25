@@ -1,5 +1,7 @@
 "use server";
 
+import { encryptProjectSecrets } from "@/lib/project-secrets";
+import { validateProjectForm } from "@/lib/project-validation";
 import { prisma } from "@/lib/prisma";
 import { createServerSupabase } from "@/lib/supabase-server";
 import { revalidatePath } from "next/cache";
@@ -12,20 +14,20 @@ export async function createProject(formData: FormData) {
   } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  const name = String(formData.get("name") ?? "").trim();
-  const local_path = String(formData.get("local_path") ?? "").trim();
-  const notes = String(formData.get("description") ?? "").trim() || null;
-  if (!name || !local_path) {
-    redirect("/dashboard/new?error=validation");
+  const parsed = validateProjectForm(formData);
+  if (!parsed.ok) {
+    redirect(`/dashboard/new?error=${encodeURIComponent(parsed.error)}`);
   }
 
   try {
     await prisma.project.create({
       data: {
         userId: user.id,
-        name,
-        localPath: local_path,
-        notes,
+        name: parsed.data.name,
+        localPath: parsed.data.localPath,
+        liveUrl: parsed.data.liveUrl,
+        notes: parsed.data.notes,
+        envSecrets: encryptProjectSecrets(parsed.data.envSecrets),
       },
     });
   } catch (e) {

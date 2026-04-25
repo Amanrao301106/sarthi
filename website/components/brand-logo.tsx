@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PRODUCT_NAME } from "@/lib/branding";
 
 export function BrandLogo({
   className = "",
@@ -13,7 +14,7 @@ export function BrandLogo({
     <span
       className={`display-tight text-xl font-bold tracking-tight bg-gradient-to-br from-primary to-primary-container bg-clip-text text-transparent sm:text-2xl ${className}`.trim()}
     >
-      ArchitectOS
+      {PRODUCT_NAME}
     </span>
   );
   if (asLink) {

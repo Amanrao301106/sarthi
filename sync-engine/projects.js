@@ -16,7 +16,7 @@ export async function loadProjectsFromSupabase() {
   const userId = process.env.SYNC_USER_ID?.trim();
   if (!userId) {
     console.error(
-      "[engine] Set SYNC_USER_ID to your account UUID (Dashboard → Settings → Local sync).",
+      "[engine] Set SYNC_USER_ID to your account UUID (Dashboard -> Settings -> Local sync).",
     );
     cache = [];
     return cache;

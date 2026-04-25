@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { formatRelativeTime, syncHealthForTimestamp } from "@/lib/project-stats";
 import { createServerSupabase } from "@/lib/supabase-server";
 import { Clock, Database, Ellipsis, Plus, Settings } from "lucide-react";
 import Link from "next/link";
@@ -11,23 +12,9 @@ type DashboardProject = {
   liveUrl: string | null;
   createdAt: Date | null;
   notes: string | null;
+  files: { updatedAt: Date | null }[];
+  _count: { files: number };
 };
-
-function statusForId(id: string): "ok" | "warn" | "err" {
-  let h = 0;
-  for (let i = 0; i < id.length; i++) h = (h + id.charCodeAt(i) * (i + 1)) % 3;
-  return h === 0 ? "ok" : h === 1 ? "warn" : "err";
-}
-
-function formatAgo(iso: string | null): string {
-  if (!iso) return "—";
-  const d = new Date(iso);
-  const s = Math.floor((Date.now() - d.getTime()) / 1000);
-  if (s < 60) return "just now";
-  if (s < 3600) return `${Math.floor(s / 60)} min ago`;
-  if (s < 86400) return `${Math.floor(s / 3600)} h ago`;
-  return `${Math.floor(s / 86400)} d ago`;
-}
 
 export default async function DashboardPage() {
   const supabase = await createServerSupabase();
@@ -46,6 +33,14 @@ export default async function DashboardPage() {
       liveUrl: true,
       createdAt: true,
       notes: true,
+      files: {
+        orderBy: { updatedAt: "desc" },
+        take: 1,
+        select: { updatedAt: true },
+      },
+      _count: {
+        select: { files: true },
+      },
     },
   });
 
@@ -65,17 +60,19 @@ export default async function DashboardPage() {
       </section>
 
       <div className="grid grid-cols-1 gap-5 sm:gap-6 lg:grid-cols-2 xl:grid-cols-3">
-        {list.map((p) => {
-          const st = statusForId(p.id);
+        {list.map((project) => {
+          const latestSync = project.files[0]?.updatedAt ?? null;
+          const health = syncHealthForTimestamp(latestSync);
           const dot =
-            st === "ok"
+            health.tone === "ok"
               ? "bg-[#4ae176] shadow-[0_0_14px_rgba(74,225,118,0.45)]"
-              : st === "warn"
+              : health.tone === "warn"
                 ? "bg-[#f7be1d] shadow-[0_0_14px_rgba(247,190,29,0.35)]"
                 : "bg-[#ffb4ab] shadow-[0_0_14px_rgba(255,180,171,0.35)]";
+
           return (
             <div
-              key={p.id}
+              key={project.id}
               className="ao-panel ao-panel--interactive flex min-w-0 flex-col p-6 sm:p-7"
             >
               <div className="pointer-events-none absolute right-5 top-5 sm:right-6 sm:top-6">
@@ -83,10 +80,10 @@ export default async function DashboardPage() {
               </div>
               <div className="relative min-w-0 pr-7">
                 <h2 className="mb-2 truncate text-lg font-bold text-white sm:text-xl">
-                  {p.name}
+                  {project.name}
                 </h2>
                 <p className="line-clamp-2 text-sm leading-relaxed text-[#8b9cb8]">
-                  {p.notes?.trim() || p.localPath}
+                  {project.notes?.trim() || project.localPath}
                 </p>
               </div>
               <div className="mt-5 space-y-3 border-t border-[rgba(255,255,255,0.08)] pt-5">
@@ -97,26 +94,38 @@ export default async function DashboardPage() {
                     aria-hidden
                   />
                   <span className="min-w-0 break-all font-mono text-[13px] leading-snug text-[#94a3b8]">
-                    {p.localPath}
+                    {project.localPath}
                   </span>
                 </div>
                 <div className="flex flex-wrap items-center gap-4 text-xs font-medium uppercase tracking-[0.06em] text-[#64748b]">
                   <span className="inline-flex items-center gap-1.5 normal-case tracking-normal">
                     <Clock className="size-4" strokeWidth={2} aria-hidden />
-                    {formatAgo(p.createdAt?.toISOString() ?? null)}
+                    {formatRelativeTime(latestSync ?? project.createdAt)}
                   </span>
+                  <span>{project._count.files} files</span>
+                  <span>{health.label}</span>
+                  {project.liveUrl ? (
+                    <a
+                      href={project.liveUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-[#c0c1ff] hover:text-white"
+                    >
+                      Live
+                    </a>
+                  ) : null}
                 </div>
               </div>
               <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap gap-2">
                   <Link
-                    href={`/project/${p.id}/files`}
+                    href={`/project/${project.id}/files`}
                     className="ao-btn-primary px-5"
                   >
                     Open
                   </Link>
                   <Link
-                    href={`/project/${p.id}/edit`}
+                    href={`/project/${project.id}/edit`}
                     className="ao-btn-ghost"
                     aria-label="Settings"
                   >

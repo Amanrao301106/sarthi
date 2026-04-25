@@ -1,4 +1,8 @@
 import { updateProjectSettings } from "@/app/project/actions";
+import {
+  decryptProjectSecrets,
+  projectSecretsAreEncrypted,
+} from "@/lib/project-secrets";
 import { prisma } from "@/lib/prisma";
 import { createServerSupabase } from "@/lib/supabase-server";
 import { Save } from "lucide-react";
@@ -36,6 +40,8 @@ export default async function ProjectEditPage({
   }
 
   const action = updateProjectSettings.bind(null, id);
+  const decryptedSecrets = decryptProjectSecrets(project.envSecrets);
+  const secretsEncrypted = projectSecretsAreEncrypted(project.envSecrets);
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-8 md:px-0">
@@ -44,7 +50,7 @@ export default async function ProjectEditPage({
           href={`/project/${id}/files`}
           className="text-primary hover:underline"
         >
-          ← Code
+          Back to files
         </Link>
         <span className="text-white/20">/</span>
         <span>Settings</span>
@@ -54,15 +60,16 @@ export default async function ProjectEditPage({
         Project settings
       </h1>
       <p className="mt-2 text-on-surface-variant">
-        Live URL, notes, and environment values for your own reference.
+        Live URL, notes, and encrypted environment values for your own reference.
       </p>
 
       <div
         className="mt-6 rounded-xl border border-tertiary/30 bg-tertiary/10 px-4 py-3 text-sm text-tertiary-fixed"
         role="note"
       >
-        Secrets are stored as plain text in your Supabase database. Use RLS and a
-        trusted project; do not commit real production keys if this is a demo.
+        Secrets are encrypted at rest when <code>APP_SECRET_ENCRYPTION_KEY</code> is
+        configured. Keep that key stable across deployments or encrypted values
+        will no longer be readable.
       </div>
 
       <form action={action} className="mt-8 flex flex-col gap-6">
@@ -108,10 +115,15 @@ export default async function ProjectEditPage({
             name="env_secrets"
             rows={10}
             placeholder={"API_KEY=...\nDATABASE_URL=..."}
-            defaultValue={project.envSecrets ?? ""}
+            defaultValue={decryptedSecrets}
             className="resize-none rounded border-none bg-surface-container-lowest px-4 py-3 font-mono text-sm text-on-surface outline-none focus:ring-2 focus:ring-primary/30"
             autoComplete="off"
           />
+          <span className="text-xs text-slate-500">
+            {secretsEncrypted
+              ? "Encrypted values were decrypted for this session."
+              : "Encryption key not configured yet; saving again will encrypt once APP_SECRET_ENCRYPTION_KEY is set."}
+          </span>
         </label>
         <label className="flex flex-col gap-2">
           <span className="text-[0.6875rem] font-bold uppercase tracking-[0.05em] text-outline">
@@ -120,7 +132,7 @@ export default async function ProjectEditPage({
           <textarea
             name="notes"
             rows={4}
-            placeholder="Deploy notes, team contacts, …"
+            placeholder="Deploy notes, team contacts, recovery steps..."
             defaultValue={project.notes ?? ""}
             className="resize-none rounded border-none bg-surface-container-lowest px-4 py-3 text-on-surface outline-none focus:ring-2 focus:ring-primary/30"
           />

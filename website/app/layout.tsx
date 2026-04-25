@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Geist_Mono, Inter } from "next/font/google";
+import { PRODUCT_NAME, PRODUCT_TAGLINE } from "@/lib/branding";
 import "./globals.css";
 import "./architect-ui.css";
 
@@ -17,9 +18,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "ArchitectOS — Project Management & Code Backup",
-  description:
-    "Your personal cloud for code. Auto-sync local projects and access them anywhere.",
+  title: `${PRODUCT_NAME} - Project Management and Code Backup`,
+  description: PRODUCT_TAGLINE,
 };
 
 export default function RootLayout({

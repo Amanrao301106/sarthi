@@ -1,9 +1,9 @@
 import fs from "fs/promises";
 import path from "path";
 import { syncIntervalSeconds } from "./config.js";
-import { addChange, getChanges, clearChanges } from "./memory.js";
-import { supabase } from "./supabase.js";
+import { addChange, clearChanges, getChanges } from "./memory.js";
 import { getWatchedProjects } from "./projects.js";
+import { supabase } from "./supabase.js";
 import {
   bufferToDbContent,
   removeProjectFileObject,
@@ -144,7 +144,7 @@ async function runSyncTick() {
     return;
   }
 
-  console.log("[sync] starting batch…");
+  console.log("[sync] starting batch...");
   for (const p of projects) {
     await syncProject(p.id, p.root);
   }

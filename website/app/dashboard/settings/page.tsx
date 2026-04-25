@@ -1,3 +1,4 @@
+import Link from "next/link";
 import {
   ExternalLink,
   History,
@@ -8,6 +9,12 @@ import {
   TriangleAlert,
   WifiOff,
 } from "lucide-react";
+import { prisma } from "@/lib/prisma";
+import {
+  estimateBytesFromContent,
+  formatBytes,
+  formatRelativeTime,
+} from "@/lib/project-stats";
 import { createServerSupabase } from "@/lib/supabase-server";
 
 export default async function SettingsPage() {
@@ -19,6 +26,32 @@ export default async function SettingsPage() {
     (user?.user_metadata?.full_name as string | undefined) ||
     user?.email?.split("@")[0] ||
     "User";
+
+  const projects = user
+    ? await prisma.project.findMany({
+        where: { userId: user.id },
+        select: {
+          id: true,
+          files: { select: { updatedAt: true, content: true } },
+        },
+      })
+    : [];
+
+  const totalFiles = projects.reduce((sum, project) => sum + project.files.length, 0);
+  const totalBytes = projects.reduce(
+    (sum, project) =>
+      sum +
+      project.files.reduce(
+        (inner, file) => inner + estimateBytesFromContent(file.content),
+        0,
+      ),
+    0,
+  );
+  const latestSync =
+    projects
+      .flatMap((project) => project.files.map((file) => file.updatedAt))
+      .filter(Boolean)
+      .sort((a, b) => (b?.getTime() ?? 0) - (a?.getTime() ?? 0))[0] ?? null;
 
   return (
     <div className="relative">
@@ -107,9 +140,10 @@ export default async function SettingsPage() {
                     Run <code className="text-primary/90">sync-engine</code> on your machine
                     with the same Supabase project. Set{" "}
                     <code className="text-primary/90">SYNC_USER_ID</code> in{" "}
-                    <code className="text-primary/90">sync-engine/.env</code> to this value, and
-                    use your project&apos;s <span className="font-medium">local folder path</span>{" "}
-                    in the app so it matches the directory you watch.
+                    <code className="text-primary/90">sync-engine/.env</code>, use the matching
+                    project <span className="font-medium">local folder path</span>, and set{" "}
+                    <code className="text-primary/90">SUPABASE_SERVICE_ROLE_KEY</code> so writes
+                    succeed under RLS.
                   </p>
                   <p className="mb-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">
                     SYNC_USER_ID
@@ -125,7 +159,8 @@ export default async function SettingsPage() {
                   <div>
                     <p className="font-medium">Real-time Auto-Sync</p>
                     <p className="text-xs text-on-surface-variant">
-                      Sync changes immediately as they occur
+                      Watchers capture file events and a startup scan backfills the
+                      first snapshot.
                     </p>
                   </div>
                 </div>
@@ -139,11 +174,13 @@ export default async function SettingsPage() {
                   <div>
                     <p className="font-medium">Offline Mode</p>
                     <p className="text-xs text-on-surface-variant">
-                      Enable local-only work during outages
+                      Recovery depends on your latest successful sync batch.
                     </p>
                   </div>
                 </div>
-                <span className="text-xs text-outline">Off</span>
+                <span className="text-xs text-outline">
+                  Last sync {formatRelativeTime(latestSync)}
+                </span>
               </div>
             </div>
           </section>
@@ -156,33 +193,33 @@ export default async function SettingsPage() {
               <div className="mb-4 flex items-end justify-between">
                 <div>
                   <span className="text-4xl font-bold tracking-tighter text-primary">
-                    —
+                    {formatBytes(totalBytes)}
                   </span>
                   <span className="ml-1 text-lg font-medium text-on-surface-variant">
                     tracked
                   </span>
                 </div>
                 <span className="text-sm font-bold uppercase tracking-widest text-on-surface-variant">
-                  Via sync client
+                  {totalFiles} files mirrored
                 </span>
               </div>
               <div className="flex h-4 w-full overflow-hidden rounded-full bg-surface-container-high">
-                <div className="h-full w-[45%] bg-gradient-to-r from-primary to-primary-container" />
-                <div className="ml-[2px] h-full w-[15%] bg-secondary" />
-                <div className="ml-[2px] h-full w-[10%] bg-tertiary" />
+                <div className="h-full w-[60%] bg-gradient-to-r from-primary to-primary-container" />
+                <div className="ml-[2px] h-full w-[25%] bg-secondary" />
+                <div className="ml-[2px] h-full w-[5%] bg-tertiary" />
               </div>
               <div className="mt-6 grid grid-cols-2 gap-4">
-                <Legend dot="bg-primary" label="Projects (45%)" />
-                <Legend dot="bg-secondary" label="Backups (15%)" />
-                <Legend dot="bg-tertiary" label="Cache (10%)" />
-                <Legend dot="bg-surface-container-high" label="Free (30%)" />
+                <Legend dot="bg-primary" label="Inline file content" />
+                <Legend dot="bg-secondary" label="Object storage copies" />
+                <Legend dot="bg-tertiary" label="Metadata + indexes" />
+                <Legend dot="bg-surface-container-high" label="Remaining headroom" />
               </div>
             </div>
             <button
               type="button"
               className="w-full rounded-lg border border-outline-variant/30 py-3 text-sm font-semibold transition-colors hover:bg-surface-container-high"
             >
-              Clean Up Workspace
+              Review large files in analytics
             </button>
           </section>
 
@@ -199,16 +236,17 @@ export default async function SettingsPage() {
               </div>
             </div>
             <p className="mb-8 text-sm leading-relaxed text-on-surface-variant">
-              Once you delete your account, there is no going back. All repository
-              history, synced configurations, and premium credits will be
-              permanently removed.
+              Do not wire destructive account actions until there is a real export
+              and recovery path. A visible button without backend support is a
+              support liability.
             </p>
             <button
               type="button"
-              className="group flex w-full items-center justify-center gap-3 rounded-xl border border-error/40 py-4 font-bold text-error transition-all duration-300 hover:bg-error hover:text-on-error"
+              disabled
+              className="group flex w-full cursor-not-allowed items-center justify-center gap-3 rounded-xl border border-error/20 py-4 font-bold text-error/60"
             >
               <Trash2 className="size-5" strokeWidth={2} aria-hidden />
-              Delete Account Permanently
+              Delete Account Disabled
             </button>
           </section>
 
@@ -216,13 +254,15 @@ export default async function SettingsPage() {
             <div className="relative z-10">
               <h4 className="mb-2 font-bold text-primary">Need Help?</h4>
               <p className="mb-6 text-xs text-on-surface-variant">
-                Explore our technical documentation for advanced configuration
-                flags.
+                Start with the repo README and the sync engine environment file.
               </p>
-              <span className="inline-flex cursor-pointer items-center gap-2 border-b border-primary pb-1 text-sm font-bold transition-colors hover:text-white">
-                Visit Documentation
+              <Link
+                href="/dashboard/resources"
+                className="inline-flex items-center gap-2 border-b border-primary pb-1 text-sm font-bold transition-colors hover:text-white"
+              >
+                Open Workspace Resources
                 <ExternalLink className="size-4" strokeWidth={2} aria-hidden />
-              </span>
+              </Link>
             </div>
             <div className="pointer-events-none absolute -bottom-4 -right-4 opacity-10">
               <Terminal
@@ -238,7 +278,7 @@ export default async function SettingsPage() {
       <footer className="mt-20 flex flex-col items-center justify-between gap-6 border-t border-outline-variant/10 pt-10 md:flex-row">
         <div className="flex flex-wrap items-center gap-8">
           <span className="text-xs font-bold uppercase tracking-widest text-slate-500">
-            © 2026 ARCHITECTOS
+            © 2026 SARTHI
           </span>
           <nav className="flex gap-6">
             <span className="cursor-pointer text-xs text-on-surface-variant hover:text-primary">
@@ -254,7 +294,7 @@ export default async function SettingsPage() {
         </div>
         <div className="flex items-center gap-2 rounded-full bg-secondary/5 px-4 py-2 text-xs text-secondary">
           <span className="h-2 w-2 animate-pulse rounded-full bg-secondary" />
-          All Systems Operational
+          Sync path configured
         </div>
       </footer>
     </div>

@@ -1,5 +1,6 @@
 import chokidar from "chokidar";
 import path from "path";
+import { ignoredPathGlobs } from "./config.js";
 import { addChange } from "./memory.js";
 
 /** @type {Map<string, import("chokidar").FSWatcher>} */
@@ -22,13 +23,7 @@ export function startWatcher(project) {
   const watcher = chokidar.watch(root, {
     ignoreInitial: true,
     persistent: true,
-    ignored: [
-      "**/node_modules/**",
-      "**/.git/**",
-      "**/.next/**",
-      "**/dist/**",
-      "**/build/**",
-    ],
+    ignored: ignoredPathGlobs,
   });
 
   const onFsEvent = (event, filePath) => {
@@ -50,7 +45,7 @@ export function startWatcher(project) {
   watcher.on("unlink", (p) => onFsEvent("unlink", p));
 
   watcher.on("ready", () => {
-    console.log(`[watch] started for "${id}" → ${root}`);
+    console.log(`[watch] started for "${id}" -> ${root}`);
   });
 
   watcher.on("error", (err) => {

@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request });
 
   const supabase = createServerClient(
@@ -29,13 +29,13 @@ export async function middleware(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const path = request.nextUrl.pathname;
+  const pathName = request.nextUrl.pathname;
 
-  if ((path === "/login" || path === "/signup") && user) {
+  if ((pathName === "/login" || pathName === "/signup") && user) {
     return NextResponse.redirect(new URL("/dashboard", request.url));
   }
 
-  if ((path.startsWith("/dashboard") || path.startsWith("/project")) && !user) {
+  if ((pathName.startsWith("/dashboard") || pathName.startsWith("/project")) && !user) {
     return NextResponse.redirect(new URL("/login", request.url));
   }
 
